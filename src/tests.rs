@@ -140,12 +140,16 @@ fn win32() {
             ("блять ", "блять "),
             ("слуичлось ", "случилось "),
             ("пордаок ", "подарок "),
+            ("в хорошеем ", "в хорошем "),
+            ("мы хорошеем ", "мы хорошеем "),
+            ("зимня резина! ", "зимняя резина! "),
+            ("suist me ", "suits me "),
             ("првиет ", "првиет "),
         ]
         .into_iter()
         .enumerate()
         {
-            if i == 6 {
+            if i == 10 {
                 assert!(monitor::pause())
             }
             assert_eq!(GetForegroundWindow(), h);
@@ -283,4 +287,87 @@ fn workload() {
         }
     }
     memory("stress");
+}
+
+fn apply(sp: &spelling::Spelling, input: &str) -> String {
+    let text = format!("{input} ");
+    if let Some((from, to)) = sp.edit(&text) {
+        format!(
+            "{}{}",
+            text.strip_suffix(&from).unwrap(),
+            to.strip_suffix(' ').unwrap()
+        )
+    } else {
+        input.to_owned()
+    }
+}
+
+#[test]
+fn ambiguity() {
+    let sp = spelling::Spelling::new();
+    let mut failed = 0;
+    let mut total = 0;
+    for line in include_str!("../context-tests.txt")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
+        let fields: Vec<_> = line.split('|').collect();
+        let bare = fields[0].split_whitespace().next_back().unwrap();
+        for (input, expected) in [(fields[0], fields[1]), (fields[2], fields[2]), (bare, bare)] {
+            let got = apply(&sp, input);
+            if got != expected {
+                println!("{input} => {got}, expected {expected}");
+                failed += 1
+            }
+        }
+        total += 1;
+    }
+    assert_eq!(total, 28);
+    assert_eq!(failed, 0);
+}
+
+#[test]
+fn next_word() {
+    let mut sp = spelling::Spelling::new();
+    for (input, expected) in [
+        ("зимня резина!", "зимняя резина!"),
+        ("Зимня куртка", "Зимняя куртка"),
+        ("suist me", "suits me"),
+        ("это вязано с", "это связано с"),
+        ("в Хорошеем", "в Хорошем"),
+        ("мой отвеет", "мой ответ"),
+        ("a short stoory", "a short story"),
+        ("номер телефонна", "номер телефона"),
+        ("меня зовут Анрей", "меня зовут Андрей"),
+    ] {
+        assert_eq!(apply(&sp, input), expected, "{input}");
+    }
+    for input in [
+        "мы хорошеем",
+        "мы хорошеем каждый",
+        "платье вязано",
+        "это вязано",
+        "это вязано крючком",
+        "трос в рыму",
+        "зимня. резина",
+        "зимня\nрезина",
+        "зимня  резина",
+        "ЗИМНЯ резина",
+        "зимня резина123",
+        "@зимня резина",
+        "please. cloes",
+        "we ravelled wool",
+        "зимня хуёвая",
+        "в хорошеем состоянии",
+        "still unelated",
+    ] {
+        assert_eq!(apply(&sp, input), input);
+    }
+    for list in ["зимня", "зимняя", "резина"] {
+        sp.exceptions(list);
+        assert_eq!(apply(&sp, "зимня резина"), "зимня резина");
+    }
+    sp.exceptions("хорошем\nplease\ncloes");
+    assert!(sp.edit("в хорошеем ").is_none());
+    assert!(sp.edit("please cloes ").is_none());
 }

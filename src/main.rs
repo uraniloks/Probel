@@ -1,4 +1,5 @@
 #![cfg_attr(not(test), windows_subsystem = "windows")]
+mod context;
 mod monitor;
 mod spelling;
 mod startup;

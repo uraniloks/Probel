@@ -10,7 +10,7 @@ const run=async()=>{
  const win=new BrowserWindow({width:630,height:330,title:'Пробел — тест Electron',autoHideMenuBar:true})
  const web=win.webContents
  const js=code=>web.executeJavaScript(code)
- await win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<meta charset=utf-8><title>Пробел — проверка редактора</title><input id=p type=password><textarea id=t></textarea><div contenteditable=true role=textbox aria-multiline=true id=b style="white-space:pre-wrap"><p><br></p></div><div contenteditable=true id=c style="white-space:pre-wrap"><p><br></p></div>'))
+ await win.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent('<meta charset=utf-8><title>Пробел — проверка редактора</title><input id=p type=password><textarea id=t></textarea><textarea id=d></textarea><div contenteditable=true role=textbox aria-multiline=true id=b style="white-space:pre-wrap"><p><br></p></div><div contenteditable=true id=c style="white-space:pre-wrap"><p><br></p></div>'))
  win.show();win.focus();web.focus()
  log('WINDOW '+win.getNativeWindowHandle().readUInt32LE(0))
  while(!fs.existsSync(logfile+'.ready'))await wait(15)
@@ -19,6 +19,7 @@ const run=async()=>{
   ['c','првиет провреить опчеатка типо нормально','привет проверить опечатка типа нормально'],
   ['b','can you serach for the adress adn the mesage','can you search for the address and the message'],
   ['t','завтра яне смогу приехать но упакую пордаок','завтра я не смогу приехать но упакую подарок'],
+  ['d','мы хорошеем а зимня резина нужна','мы хорошеем а зимняя резина нужна'],
   ['p','првиет','првиет']
  ]
  for(const [field,phrase,expected] of cases){
@@ -34,7 +35,7 @@ const run=async()=>{
    await wait(steps==1?400:170)
   }
   await wait(340)
-  const result=await js(field+(['t','p'].includes(field)?'.value':'.innerText'))
+  const result=await js(field+(['t','p','d'].includes(field)?'.value':'.innerText'))
   log(field+' '+JSON.stringify(result))
   if(result.trim().replaceAll('\u00a0',' ')!==expected)failures++
  }

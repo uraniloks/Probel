@@ -1,0 +1,29 @@
+# input|expected|example to preserve
+practice what you pearch|practice what you preach|the surname pearch
+его зовут деонид|его зовут леонид|писатель деонид
+под гогами|под ногами|познакомился с гогами
+на дорошах|на дорогах|жили в дорошах
+in the niddle|in the middle|called niddle
+меня зовут адрей|меня зовут андрей|псевдоним адрей
+отдых в рыму|отдых в крыму|трос в рыму
+в частости|в частности|разница в частости
+храню в повале|храню в подвале|при повале
+день святого валетина|день святого валентина|её ник валетина
+с чем это вязано|с чем это связано|изделие вязано
+нужна зимня|нужна зимняя|короткая форма зимня
+стоимость акивов|стоимость активов|семья акивов
+fully unctional|fully functional|the term unctional
+i just bught|i just bought|the sheep bught
+widely ravelled|widely travelled|the yarn ravelled
+under assaut|under assault|the word assaut
+completely unelated|completely unrelated|he felt unelated
+deeply rooed|deeply rooted|called rooed
+blissfully unware|blissfully unaware|the spelling unware
+в хорошеем|в хорошем|мы хорошеем
+для обменна|для обмена|форма обменна
+заказать столки|заказать столик|село столки
+её зовут валетнина|её зовут валентина|фамилия валетнина
+в нашей фриме|в нашей фирме|рассказ о фриме
+it suist|it suits|the term suist
+please cloes|please close|family cloes
+razor shrap|razor sharp|nicknamed shrap

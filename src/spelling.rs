@@ -456,6 +456,14 @@ impl Spelling {
         None
     }
     pub fn fix(&self, before: &str, input: &str) -> Option<(usize, String)> {
+        self.fix_with_neighbor(before, input, None)
+    }
+    fn fix_with_neighbor(
+        &self,
+        before: &str,
+        input: &str,
+        following: Option<&str>,
+    ) -> Option<(usize, String)> {
         let title = input.chars().next()?.is_uppercase();
         if !input.chars().skip(1).all(|c| c.is_lowercase()) {
             return None;
@@ -471,7 +479,12 @@ impl Spelling {
         {
             return None;
         }
-        let (prefix, mut best) = if let Some(pair) = self.context(before, w, title) {
+        let (prefix, mut best) = if following.is_some() {
+            if n < 4 || rank(&chars) != 82 || self.known.contains_key(w) {
+                return None;
+            }
+            (0, self.disambiguate(&chars, before, following)?)
+        } else if let Some(pair) = self.context(before, w, title) {
             pair
         } else if let Some(v) = self.known.get(w) {
             (0, v.clone())
@@ -480,15 +493,18 @@ impl Spelling {
                 return None;
             }
             let r = rank(&chars);
-            // Protect additional morphological forms from speculative rewrites.
-            if r == 82 || r < 65 || (r != 99 && title) {
-                return None;
+            if r == 82 {
+                (0, self.disambiguate(&chars, before, None)?)
+            } else {
+                if r < 65 || (r != 99 && title) {
+                    return None;
+                }
+                let mut candidate = suggest(&chars, r);
+                if matches!(r, 99 | 81) && n >= 7 {
+                    candidate = rare(&chars, candidate.is_none()).or(candidate);
+                }
+                (0, candidate?)
             }
-            let mut candidate = suggest(&chars, r);
-            if matches!(r, 99 | 81) && n >= 7 {
-                candidate = rare(&chars, candidate.is_none()).or(candidate);
-            }
-            (0, candidate?)
         };
         if self.protected(&best)
             || self.custom.contains(best.split_whitespace().last()?)
@@ -502,6 +518,18 @@ impl Spelling {
         }
         Some((prefix, best))
     }
+    fn disambiguate(
+        &self,
+        chars: &[char],
+        before: &str,
+        following: Option<&str>,
+    ) -> Option<String> {
+        if chars.len() < 4 || (following.is_none() && before.trim().is_empty()) {
+            return None;
+        }
+        let candidate = suggest(chars, 99)?;
+        crate::context::supports(&candidate, before, following).then_some(candidate)
+    }
     pub fn edit(&self, text: &str) -> Option<(String, String)> {
         let base = text.strip_suffix([' ', '\u{a0}'])?;
         let end = base
@@ -511,11 +539,35 @@ impl Spelling {
             .rsplit(|c: char| c.is_whitespace() || "(«“\"".contains(c))
             .next()?;
         let left = &end[..end.len() - word.len()];
-        let (prefix, result) = self.fix(left, word)?;
         let tail = format!("{} ", &base[end.len()..]);
+        if let Some((prefix, result)) = self.fix(left, word) {
+            return Some((
+                format!("{}{}{}", &left[left.len() - prefix..], word, tail),
+                result + &tail,
+            ));
+        }
+        // Only replay two plain words in the same alphabet, separated by a
+        // single space. No URLs, quotes, line breaks, selections or identifiers.
+        if word.is_empty()
+            || !word.chars().all(|c| matches!(c,'a'..='z'|'а'..='я'|'ё'))
+            || !crate::context::can_follow(word)
+            || self.protected(word)
+        {
+            return None;
+        }
+        let head = left.strip_suffix([' ', '\u{a0}'])?;
+        let prev = head.split_whitespace().next_back()?;
+        if !head.ends_with(prev)
+            || prev.is_ascii() != word.is_ascii()
+            || prev.chars().count() + word.chars().count() > 26
+        {
+            return None;
+        }
+        let before = head.strip_suffix(prev)?;
+        let (_, fixed) = self.fix_with_neighbor(before, prev, Some(word))?;
         Some((
-            format!("{}{}{}", &left[left.len() - prefix..], word, tail),
-            result + &tail,
+            format!("{prev} {word}{tail}"),
+            format!("{fixed} {word}{tail}"),
         ))
     }
 }

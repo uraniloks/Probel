@@ -1,0 +1,34 @@
+# Common candidate | preceding words | following word | blocking context on the left
+# Separate alternatives with spaces. Underscores join consecutive words.
+андрей|зовут звали зовут_меня зовут_его зовут_тебя написал сказал пришёл пришел позвонил спросил ответил привет здравствуй друг брат коллега|сергеевич николаевич владимирович александрович петрович андреевич иванович|
+леонид|зовут звали написал сказал пришёл пришел позвонил спросил ответил привет здравствуй друг брат коллега|ильич аркадьевич николаевич александрович петрович иванович|
+валентина|зовут звали зовут_её зовут_ее написала сказала пришла позвонила спросила ответила привет здравствуй тётя тетя бабушка святого|ивановна петровна александровна николаевна сергеевна павловна|
+ногами|под своими обеими босыми голыми длинными вверх стучать топать топал топала топает бить бил махать пинать пинал пнул двигает работай двумя|вперёд вперед вверх вниз|
+дорогах|на наших российских городских загородных плохих на_этих на_всех на_местных|пробки гололёд гололед аварии|
+крыму|в по|летом зимой весной осенью отдых отпуск|трос_в крюк_в кольцо_в канат_в скоба_в якорном стальном
+частности|в||разница_в различие_в различия_в различий_в
+подвале|в тёмном темном сыром старом холодном своём своем в_нашем в_этом в_том|дома здания гаража темно сыро|
+связано|чем с_чем_это как_это никак тесно напрямую напрямую_не косвенно непосредственно неразрывно может_быть всё_это все_это это_не|с со|платье изделие полотно крючком спицами
+зимняя|наступила нужна стоит началась новая моя эта|резина обувь куртка одежда погода рыбалка шапка дорога сказка олимпиада распродажа сессия спячка пора ночь шина коллекция|
+активов|стоимость часть сумма объём объем оценка оценки продажа продажи доля покупка баланс конфискация блокировка заморозка арест список вывод чистых финансовых цифровых российских зарубежных ликвидных|компании банка фонда предприятия|
+хорошем|в о на при таком в_очень на_очень|настроении состоянии смысле качестве месте уровне доме районе ресторане человеке счету положении|мы мы_все только день_ото_дня
+обмена|для пункт пункта курсу курс курсы после до место возможность процесс скорость способ условия в_ходе средства система буфер буфера буфере без во_время|валют валюты данными файлами информацией опытом веществ сообщениями документами пленными|
+столик|забронировать забронировал забронировали бронировать заказать заказал заказали заказываю занять заняли свободный журнальный письменный обеденный прикроватный наш_любимый накрыть|забронирован свободен|
+фирме|в нашей этой своей вашей одной крупной частной небольшой строительной юридической новой той|работает работал работают|
+машине|на в_моей в_нашей на_своей на_моей на_его стиральной|еду ехать приехал|
+ответ|жду ждём ждем ждал ждала получил получила дай дать скажи правильный неверный твой мой свой напиши написать быстрый спасибо_за|получен правильный неверный|
+телефона|номер номера номере экран батарея зарядка модель марка своего мобильного сотового с_моего с_твоего|изменился|
+подарок|получил получила получи получили забрать купить купил подарили приготовил красивый отличный новогодний лучший сделать тебе_в мне_в|готов получен|
+preach|what_you what_they what_we to don't never always should|gospel|
+middle|the very dead exact absolute my|of class school name finger ground ages east aged seat lane|
+functional|fully completely still highly perfectly entirely more barely remain remains|programming requirements testing tests components design interface analysis|
+bought|just recently already finally never ever also last first newly have has had who|yesterday online tickets groceries shares|
+travelled|well widely extensively fully farthest distance kilometres kilometers miles have_you have_ever|abroad overseas across around through together alone yesterday everywhere internationally|thread yarn cord fabric wool
+assault|sexual physical armed violent brutal serious aggravated military aerial under charged_with accused_of launched_an an|rifle rifles charges weapons weapon case team|
+unrelated|completely totally entirely seemingly apparently otherwise largely probably clearly two mutually these_are they_are|events topics issues problems matters incident question|felt remained
+rooted|deeply firmly strongly well solidly|in|
+unaware|completely totally entirely blissfully still seemingly apparently remains remain remained largely quite previously was were|of that|
+suits|it that this really best perfectly whatever which business black wearing matching what|me you him her them us perfectly best well|
+close|please can_you could_you would_you too very quite so pretty really extremely how let's get stay keep come came getting dangerously surprisingly relatively|enough friends friend together by tonight today tomorrow|
+sharp|very really extremely too pretty quite incredibly razor super surprisingly sudden keep_it looks stay|knife knives turn pain contrast edge edges increase decline drop rise object objects teeth focus|
+story|true long short funny interesting sad amazing whole same another tell_a tell_me_a told_a news my_favorite|begins ends continues|
