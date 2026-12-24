@@ -1,6 +1,11 @@
 Probel uses wordfreq 3.1.1 by Robyn Speer (https://pypi.org/project/wordfreq/3.1.1/).
 Derived frequency data (words.gz): filtered by script and length, recoded and compressed.
-Compact dictionary (words.idx.gz): the same words and frequency buckets stored in a compressed acyclic graph.
+Compact dictionary (words.idx): frequency buckets and additional filtered forms in a compressed acyclic graph.
+Russian forms from OpenCorpora https://opencorpora.org/ via pymorphy3-dicts-ru 2.4.417150.4580142
+https://pypi.org/project/pymorphy3-dicts-ru/2.4.417150.4580142/ (data CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/).
+English additions from dwyl/english-words, words_alpha.txt, under the Unlicense
+https://github.com/dwyl/english-words/tree/20f5cc9b3f0ccc8ce45d814c532b7c2031bba31c
+Additional entries were filtered by alphabet and length, deduplicated and marked as unranked.
 Data distributed under CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
 Original credits, sources and licenses follow.
 

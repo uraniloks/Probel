@@ -27,7 +27,7 @@ const run=async()=>{
   await wait(160)
   const words=phrase.split(' ')
   for(const word of words){
-   await web.insertText(word.trim())
+   await web.insertText(word.trim()+' ')
    if(!steps)log('FOCUS '+win.isFocused());log('SPACE');steps++
    for(let j=0;j<90;j++){await wait(12);if(fs.readFileSync(logfile+'.ready','utf8')==String(steps))break}
    if(fs.readFileSync(logfile+'.ready','utf8')!=String(steps))return app.exit(9)

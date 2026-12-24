@@ -17,3 +17,4 @@ __pycache__/
 *.key
 *.pem
 .vs/
+/target/

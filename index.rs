@@ -1,4 +1,4 @@
-//! Build a deterministic acyclic dictionary from the decompressed wordfreq rows.
+//! Build a deterministic acyclic dictionary from the merged, ranked word list.
 //! Usage: rustc -O index.rs && index words.txt words.idx
 use std::collections::HashMap;
 use std::env;
