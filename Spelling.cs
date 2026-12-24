@@ -1,13 +1,12 @@
 using System;
 using System.IO;
-using System.IO.Compression;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 
 internal sealed class Spelling {
-    readonly Dictionary<string,byte> ranks = new Dictionary<string,byte>(960000, StringComparer.Ordinal);
+    readonly WordIndex ranks = new WordIndex();
     readonly Dictionary<string,string> known = new Dictionary<string,string>();
     readonly HashSet<string> slang = new HashSet<string>((
         "фиксить фиксит фиксим фиксите фиксил фиксят пзидец хукеов братан кенты кент кентов кентами кентам игрыч каеф ксго здарово joinin дотка дискордик кекв окейчик рофлишь рофлить стримчик хайпик охренеть сорянчик одмен админ кринжово видосик чуваки чатыч игруха игрухи тильт тильте каточка каточки керри керить катать aim csgo csgooo dota tarkov codex openai claude chatgpt roblox unreal rust steam pubg lmk wdym imho legit smth bcs cuz welp haha workin doin playin goin joinin chillin tryin кентяра воркает воркало воркают воркал воркать ворк ващ ваще чот чёто йоу броу афигеть ща шяс пасиба плз чекай чекни нормуль кайфово хай ахахаха лан лол рил плизз хах ахаха видосик видосы дискордик чатик сорри кек котэ спсибоо жиза хайп мда щас щя окей ботик челики треш трэш виндовс виндовз компу компе гпт нейронка прога прогу проги проге софт lolz yeah yeet tho ppl idc frfr tryna wat yall btw imma rn heyy thnx tbh wtf oml ngl dude bruh probs fam ya cud cuz thx бля блин ёмаё ёпта епта епт ёпт ёп ересь емае ёмае емаё капец пипец ппц писец пиздец жопа жесть "+
@@ -27,16 +26,6 @@ internal sealed class Spelling {
         custom = new HashSet<string>(Regex.Split(value.ToLowerInvariant(),@"[\s,;]+"));
     }
     public Spelling() {
-        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("words.gz"))
-        using(var reader=new StreamReader(new GZipStream(stream,CompressionMode.Decompress),Encoding.UTF8)) {
-            string s;
-            while((s=reader.ReadLine())!=null) {
-                string w=s.Substring(1);
-                byte rank=(byte)(s[0]-33);
-                ranks.Add(w,rank);
-                if(rank<=63)Index(w,rank);
-            }
-        }
         foreach(string row in new[]{
             "осталось осталос", "типа типо", "такое ткаок ткаое такео таоке", "вышло вышл выщло вылшо","случилось слуичлось случолось случилос случилосьь",
             "именно имно именнно", "нужно нуно", "ладно лдно", "осталось осталсь","слово слво","чтобы тобы","слове слве",
@@ -229,26 +218,6 @@ internal sealed class Spelling {
         }
         return found;
     }
-    // Compact character trie. Walk only prefixes within the edit budget.
-    struct Node {internal int child,next; internal char c; internal byte rank; internal string word;}
-    Node[] tree=new Node[400000];
-    int used=2;
-    int Child(int n,char c) {
-        for(int p=tree[n].child;p!=0;p=tree[p].next) if(tree[p].c==c)return p;
-        return 0;
-    }
-    void Index(string w,byte rank) {
-        int n=w[0]<128?1:2;
-        foreach(char c in w) {
-            int p=Child(n,c);
-            if(p==0) {
-                if(++used==tree.Length)Array.Resize(ref tree,used*2);
-                p=used;tree[p].c=c;tree[p].next=tree[n].child;tree[n].child=p;
-            }
-            n=p;
-        }
-        tree[n].word=w;tree[n].rank=rank;
-    }
     static int Substitution(char a,char b) {
         const string rows="qwertyuiop   asdfghjkl    zxcvbnm      йцукенгшщзхъ фывапролджэ  ячсмитьбюё";
         int d=Math.Abs(rows.IndexOf(a)-rows.IndexOf(b));
@@ -258,51 +227,70 @@ internal sealed class Spelling {
     }
     sealed class Query {
         internal string input,best;
+        // Suffix states are shared. Keep just the current path, not a string per word.
+        internal readonly char[] path=new char[28];
         internal int score=1000,second=1000,original,limit;
-        internal void Match(Node node,int cost,int edits) {
-            if(node.word==null||edits==0)return;
+        internal void Match(int rank,int depth,int cost,int edits) {
+            if(rank==0||rank>63||edits==0)return;
             int len=input.Length;
-            int rank=node.rank;
-            if(edits==2 && (rank>54 || cost>22 || node.word.Length<6))return;
+            if(edits==2 && (rank>54 || cost>22 || depth<6))return;
             if(len<=3&&(rank>39||cost>11)||len==4&&rank>48)return;
             if(original==81){
                 if(edits!=1||rank>52||cost>12||len<5)return;
             }else if(original!=99 && (edits!=1||cost>8||original-rank<27))return;
             int value=rank+cost+(edits==2?10:0);
             if(value>limit)return;
-            if(node.word==best){score=Math.Min(value,score);return;}
-            if(value<score){second=score;score=value;best=node.word;}
+            if(best!=null&&best.Length==depth){
+                int j=0;
+                while(j<depth&&best[j]==path[j])j++;
+                if(j==depth){score=Math.Min(value,score);return;}
+            }
+            if(value<score){second=score;score=value;best=new string(path,0,depth);}
             else if(value<second)second=value;
         }
     }
-    void Walk(Query q,int node,int i,int left,int edits,int cost) {
+    void Walk(Query q,int node,int i,int left,int edits,int cost,int depth=0) {
         string w=q.input;
         if(left==0) {
-            while(i<w.Length){node=Child(node,w[i++]);if(node==0)return;}
-            q.Match(tree[node],cost,edits);
+            while(i<w.Length){
+                char c=w[i++];
+                node=ranks.Child(node,c,true);
+                if(node==0)return;
+                q.path[depth++]=c;
+            }
+            q.Match(ranks.Rank(node),depth,cost,edits);
             return;
         }
-        if(i==w.Length)q.Match(tree[node],cost,edits);
+        if(i==w.Length)q.Match(ranks.Rank(node),depth,cost,edits);
         else {
-            int match=Child(node,w[i]);
-            if(match!=0)Walk(q,match,i+1,left,edits,cost);
+            int match=ranks.Child(node,w[i],true);
+            if(match!=0){
+                q.path[depth]=w[i];
+                Walk(q,match,i+1,left,edits,cost,depth+1);
+            }
             if(i+1<w.Length && w[i]!=w[i+1]) {
-                int p=Child(node,w[i+1]);
-                if(p!=0 && (p=Child(p,w[i]))!=0)Walk(q,p,i+2,left-1,edits+1,cost+1);
+                int p=ranks.Child(node,w[i+1],true);
+                if(p!=0 && (p=ranks.Child(p,w[i],true))!=0){
+                    q.path[depth]=w[i+1];q.path[depth+1]=w[i];
+                    Walk(q,p,i+2,left-1,edits+1,cost+1,depth+2);
+                }
             }
             bool dup=(i>0&&w[i-1]==w[i])||(i+1<w.Length&&w[i+1]==w[i]);
-            Walk(q,node,i+1,left-1,edits+1,cost+(dup?5:12));
+            Walk(q,node,i+1,left-1,edits+1,cost+(dup?5:12),depth);
         }
-        for(int p=tree[node].child;p!=0;p=tree[p].next) {
-            char c=tree[p].c;
-            if(i<w.Length&&c!=w[i])Walk(q,p,i+1,left-1,edits+1,cost+Substitution(c,w[i]));
-            Walk(q,p,i,left-1,edits+1,cost+(i>0&&w[i-1]==c?7:10));
+        int end=ranks.FrequentEnd(node);
+        for(int arc=node+1;arc<end;arc++) {
+            char c=ranks.Letter(arc);
+            int p=ranks.Target(arc);
+            q.path[depth]=c;
+            if(i<w.Length&&c!=w[i])Walk(q,p,i+1,left-1,edits+1,cost+Substitution(c,w[i]),depth+1);
+            Walk(q,p,i,left-1,edits+1,cost+(i>0&&w[i-1]==c?7:10),depth+1);
         }
     }
     string Suggest(string w,int original) {
         int n=w.Length;
         var q=new Query{input=w,original=original,limit=n==3?46:n==4?55:n==5?63:n==6?71:78};
-        int root=w[0]<128?1:2;
+        int root=ranks.Root(w);
         Walk(q,root,0,1,0,0);
         if(n>=6&&(original==99||original==81)){
             bool confident=q.best!=null&&q.second-q.score>=5;

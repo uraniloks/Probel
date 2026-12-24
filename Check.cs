@@ -185,8 +185,27 @@ class Check {
             System.IO.Directory.Delete(folder);
         }
     }
+    static int ValidateIndex(){
+        var index=new WordIndex();
+        int count=0;
+        using(var input=System.IO.File.OpenRead("words.gz"))
+        using(var gzip=new System.IO.Compression.GZipStream(input,System.IO.Compression.CompressionMode.Decompress))
+        using(var rows=new System.IO.StreamReader(gzip,Encoding.UTF8)){
+            string line;
+            while((line=rows.ReadLine())!=null){
+                byte rank;
+                if(!index.TryGetValue(line.Substring(1),out rank)||rank!=line[0]-33){
+                    Console.WriteLine("Index mismatch at row "+(count+1));return 1;
+                }
+                count++;
+            }
+        }
+        Console.WriteLine(count+" word frequencies verified");
+        return count==955687?0:1;
+    }
     [STAThread]static int Main(string[] args){
         Console.OutputEncoding=Encoding.UTF8;
+        if(args.Length>0 && args[0]=="index")return ValidateIndex();
         if(args.Length>0 && args[0]=="--field")return Field();
         if(args.Length>0 && args[0]=="tray"){Application.EnableVisualStyles();using(var tray=new Tray()){Wait(400);}return 0;}
         if(args.Length>0 && args[0]=="release"){

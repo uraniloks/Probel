@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 [assembly:AssemblyTitle("Пробел")]
 [assembly:AssemblyDescription("Локальная автозамена RU / EN")]
-[assembly:AssemblyVersion("1.3.1.0")]
+[assembly:AssemblyVersion("1.3.2.0")]
 
 internal class Tray : NativeWindow,IDisposable {
     readonly MonitorInput input;

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -13,20 +14,24 @@ internal sealed class Startup {
         this.exe=Path.GetFullPath(exe);
     }
     internal bool Enabled {get{return File.Exists(Link)&&Shortcut(false);}}
+    // Invoke the few COM members directly without loading the dynamic C# binder.
+    static object Invoke(object obj,string member,BindingFlags action,params object[] args){
+        return obj.GetType().InvokeMember(member,action,null,obj,args);
+    }
     bool Shortcut(bool create){
-        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell",true));
+        object shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell",true));
         try {
-            dynamic link=shell.CreateShortcut(Link);
+            object link=Invoke(shell,"CreateShortcut",BindingFlags.InvokeMethod,Link);
             try {
                 if(create){
-                    link.TargetPath=exe;
-                    link.WorkingDirectory=Path.GetDirectoryName(exe);
-                    link.Arguments=Argument;
-                    link.Description="Пробел — автозамена RU + EN";
-                    link.Save();
+                    Invoke(link,"TargetPath",BindingFlags.SetProperty,exe);
+                    Invoke(link,"WorkingDirectory",BindingFlags.SetProperty,Path.GetDirectoryName(exe));
+                    Invoke(link,"Arguments",BindingFlags.SetProperty,Argument);
+                    Invoke(link,"Description",BindingFlags.SetProperty,"Пробел — автозамена RU + EN");
+                    Invoke(link,"Save",BindingFlags.InvokeMethod);
                 }
-                return String.Equals((string)link.TargetPath,exe,StringComparison.OrdinalIgnoreCase)
-                    && (string)link.Arguments==Argument;
+                return String.Equals((string)Invoke(link,"TargetPath",BindingFlags.GetProperty),exe,StringComparison.OrdinalIgnoreCase)
+                    && (string)Invoke(link,"Arguments",BindingFlags.GetProperty)==Argument;
             }finally{Marshal.FinalReleaseComObject(link);}
         }finally{Marshal.FinalReleaseComObject(shell);}
     }
