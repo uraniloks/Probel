@@ -8,7 +8,7 @@ using System.Windows.Forms;
 using System.Diagnostics;
 [assembly:AssemblyTitle("Пробел")]
 [assembly:AssemblyDescription("Локальная автозамена RU / EN")]
-[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyVersion("1.3.1.0")]
 
 internal class Tray : NativeWindow,IDisposable {
     readonly MonitorInput input;
@@ -25,6 +25,8 @@ internal class Tray : NativeWindow,IDisposable {
     volatile bool closed;
     static bool restart;
     static string originalPath;
+    static bool atLogin;
+    static Startup startup;
     bool restartPending;
     void ReportUpdate(string message,bool installed){
         if(closed)return;
@@ -63,6 +65,7 @@ internal class Tray : NativeWindow,IDisposable {
         menu.Items.Add("Проверить автозамену",null,(s,e)=>ShowTest());
         menu.Items.Add("Слова-исключения…",null,(s,e)=>Process.Start("notepad.exe","\""+exceptions+"\""));
 #if !TEST
+        startup.AddTo(menu);
         dispatcher.CreateControl();
         updates=new Updates(folder,ReportUpdate);
         var auto=new ToolStripMenuItem("Автообновление"){Checked=updates.Enabled};
@@ -89,7 +92,7 @@ internal class Tray : NativeWindow,IDisposable {
 #if TEST
         Console.WriteLine("Tray visible: "+icon.Visible+"; pause: "+pauseKey+"; undo: "+undoKey);
 #else
-        icon.ShowBalloonTip(4000,"Пробел работает","Введите првиет или hlelo и пробел. Меню по правой кнопке.",ToolTipIcon.Info);
+        if(!atLogin)icon.ShowBalloonTip(4000,"Пробел работает","Введите првиет или hlelo и пробел. Меню по правой кнопке.",ToolTipIcon.Info);
 #endif
     }
     void Reload(){
@@ -138,12 +141,21 @@ internal class Tray : NativeWindow,IDisposable {
         DestroyHandle();
         icon.Visible=false;icon.ContextMenuStrip.Dispose();icon.Dispose();appIcon.Dispose();
     }
-    [STAThread]static void Main(){
+    [STAThread]static void Main(string[] args){
         Application.EnableVisualStyles();
         originalPath=Application.ExecutablePath;
+        atLogin=Array.IndexOf(args,Startup.Argument)>=0;
+        startup=new Startup(Environment.GetFolderPath(Environment.SpecialFolder.Startup),originalPath);
+        if(Array.IndexOf(args,"--enable-startup")>=0){
+            try{startup.SetEnabled(true);}
+            catch(Exception e){MessageBox.Show("Не удалось включить автозапуск. "+e.Message,"Пробел");}
+        }
         bool first;
         using(var mutex=new Mutex(true,@"Local\Probel.RuEn.1",out first)) {
-            if(!first){MessageBox.Show("Пробел уже запущен. Ищите значок в трее возле часов.","Пробел");return;}
+            if(!first){
+                if(!atLogin)MessageBox.Show("Пробел уже запущен. Ищите значок в трее возле часов.","Пробел");
+                return;
+            }
             try{using(var tray=new Tray())Application.Run();}
             catch(Exception e){MessageBox.Show(e.Message,"Не удалось запустить Пробел");}
             mutex.ReleaseMutex();

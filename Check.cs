@@ -155,6 +155,36 @@ class Check {
     }
     const string InputPhrase="яне успел провреить serach и упаковать пордаок но првиет уже набрал сейчас дотуспно";
     const string CorrectPhrase="я не успел проверить search и упаковать подарок но привет уже набрал сейчас доступно";
+    static void CheckStartup(){
+        var folder=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"Probel "+Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(folder);
+        var app=new Startup(folder,Application.ExecutablePath);
+        try{
+            using(var menu=new ContextMenuStrip()){
+                var toggle=app.AddTo(menu);
+                Eq("off by default",toggle.Checked.ToString(),"False");
+                toggle.PerformClick();
+                Eq("on after click",(toggle.Checked&&app.Enabled).ToString(),"True");
+                app.SetEnabled(true);
+                Eq("single shortcut",System.IO.Directory.GetFiles(folder).Length.ToString(),"1");
+                var second=new Startup(folder,Application.ExecutablePath);
+                var item=second.AddTo(menu);
+                Eq("remember enabled",item.Checked.ToString(),"True");
+                item.PerformClick();
+                Eq("remove shortcut",System.IO.File.Exists(app.Link).ToString(),"False");
+                Eq("remember disabled",new Startup(folder,Application.ExecutablePath).AddTo(menu).Checked.ToString(),"False");
+                app.SetEnabled(true);
+                System.IO.File.Delete(app.Link);
+                Eq("external removal",app.Enabled.ToString(),"False");
+                System.IO.File.WriteAllText(app.Link,"another file");
+                try{app.SetEnabled(false);}catch(Exception){}
+                Eq("foreign file",System.IO.File.ReadAllText(app.Link),"another file");
+            }
+        }finally{
+            System.IO.File.Delete(app.Link);
+            System.IO.Directory.Delete(folder);
+        }
+    }
     [STAThread]static int Main(string[] args){
         Console.OutputEncoding=Encoding.UTF8;
         if(args.Length>0 && args[0]=="--field")return Field();
@@ -174,6 +204,7 @@ class Check {
             Eq("tamper",Updates.Verified(bytes,sig).ToString(),"False");
             Console.WriteLine("Signature tests: "+fails+" failures");return fails;
         }
+        CheckStartup();
         Eq("stable",Updates.Stable(new Updates.Release{tag_name="v2.10.0"}).ToString(),"2.10.0.0");
         Eq("draft",Updates.Stable(new Updates.Release{tag_name="v3.0.0",draft=true})==null?"ok":"bad","ok");
         Eq("prerelease",Updates.Stable(new Updates.Release{tag_name="v4.0.0",prerelease=true})==null?"ok":"bad","ok");
